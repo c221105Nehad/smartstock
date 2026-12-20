@@ -2,10 +2,10 @@
   "name": "smartstock",
   "version": "1.0.0",
   "private": true,
-  "packageManager": "pnpm@10",
+  "packageManager": "pnpm@12.30.1",
   "scripts": {
     "dev": "pnpm --parallel --filter client --filter server dev",
-    "build": "pnpm -r build",
-    "check": "pnpm -r check"
+    "build": "pnpm --filter client --filter server build",
+    "check": "pnpm --filter client --filter server check"
   }
 }

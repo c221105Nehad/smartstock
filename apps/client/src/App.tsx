@@ -39,14 +39,10 @@ function App() {
           <div className="rounded-lg bg-green-50 p-4 text-green-800">
             <p className="font-semibold">Backend connected!</p>
             <p>{health.message}</p>
-            <p className="text-sm">
-              Environment: {health.environment}
-            </p>
+            <p className="text-sm">Environment: {health.environment}</p>
           </div>
         ) : error ? (
-          <div className="rounded-lg bg-red-50 p-4 text-red-700">
-            {error}
-          </div>
+          <div className="rounded-lg bg-red-50 p-4 text-red-700">{error}</div>
         ) : (
           <p className="text-gray-500">Connecting to backend...</p>
         )}
