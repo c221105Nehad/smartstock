@@ -1,54 +1,69 @@
-import { useEffect, useState } from "react";
 
-interface HealthResponse {
-  success: boolean;
-  message: string;
-  application: string;
-  environment: string;
-}
+import {
+  Navigate,
+  Route,
+  Routes,
+} from "react-router";
 
-function App() {
-  const [health, setHealth] = useState<HealthResponse | null>(null);
-  const [error, setError] = useState("");
+import LoginPage from "./pages/LoginPage.js";
+import RegisterPage from "./pages/RegisterPage.js";
+import DashboardPage from "./pages/DashboardPage.js";
 
-  useEffect(() => {
-    fetch("/api/health")
-      .then(async (response) => {
-        if (!response.ok) {
-          throw new Error("API request failed");
-        }
+import {
+  GuestRoute,
+  ProtectedRoute,
+} from "./components/RouteGuards.js";
 
-        return response.json() as Promise<HealthResponse>;
-      })
-      .then(setHealth)
-      .catch(() => {
-        setError("Could not connect to the backend.");
-      });
-  }, []);
+import { useAuth } from "./features/auth/AuthContext.js";
+
+function HomeRedirect() {
+  const { user, isLoading, error } = useAuth();
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        Checking your session...
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        Unable to verify your session: {error}
+      </div>
+    );
+  }
 
   return (
-    <main className="min-h-screen flex items-center justify-center p-6">
-      <div className="w-full max-w-lg rounded-2xl border border-gray-200 bg-white p-8 shadow-sm space-y-5">
-        <h1 className="text-4xl font-bold">SmartStock</h1>
-
-        <p className="text-gray-500">
-          Inventory & Business Management Platform
-        </p>
-
-        {health ? (
-          <div className="rounded-lg bg-green-50 p-4 text-green-800">
-            <p className="font-semibold">Backend connected!</p>
-            <p>{health.message}</p>
-            <p className="text-sm">Environment: {health.environment}</p>
-          </div>
-        ) : error ? (
-          <div className="rounded-lg bg-red-50 p-4 text-red-700">{error}</div>
-        ) : (
-          <p className="text-gray-500">Connecting to backend...</p>
-        )}
-      </div>
-    </main>
+    <Navigate
+      to={user ? "/dashboard" : "/login"}
+      replace
+    />
   );
 }
 
-export default App;
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<HomeRedirect />} />
+
+      <Route element={<GuestRoute />}>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+      </Route>
+
+      <Route element={<ProtectedRoute />}>
+        <Route
+          path="/dashboard"
+          element={<DashboardPage />}
+        />
+      </Route>
+
+      <Route
+        path="*"
+        element={<Navigate to="/" replace />}
+      />
+    </Routes>
+  );
+}
